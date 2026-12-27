@@ -71,6 +71,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:11px 10px
 .modalBack{position:fixed;inset:0;background:rgba(8,20,38,.62);display:none;place-items:center;z-index:300;padding:16px}.modalBack.open{display:grid}
 .modal{background:var(--card);border-radius:22px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:24px;box-shadow:var(--shadow)}
 #toasts{position:fixed;right:16px;bottom:86px;z-index:400;display:flex;flex-direction:column;gap:8px}
+.fbBadge{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-weight:800;font-size:.85rem;background:var(--card,#fff);border:1.5px solid var(--line,#ddd);margin:4px 0 14px}.fbBadge .dot{width:10px;height:10px;border-radius:50%;background:#c9a227}.fbBadge.on .dot{background:#0e7a5f;box-shadow:0 0 0 4px rgba(14,122,95,.18)}.fbBadge.off .dot{background:#c0392b}.fbNote{font-size:.85rem;opacity:.85;margin-top:6px}
 .toast{background:var(--navy);color:#fff;padding:13px 17px;border-radius:14px;box-shadow:var(--shadow);font-weight:750;animation:tin .3s}@keyframes tin{from{transform:translateX(30px);opacity:0}}
 #cookie{position:fixed;left:12px;right:12px;bottom:10px;z-index:250;background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;display:none;align-items:center;gap:12px;font-size:14px;box-shadow:var(--shadow)}
 #cookie.show{display:flex}#cookie button{margin-left:auto}
@@ -158,6 +159,35 @@ main,footer{position:relative;z-index:2}
 .lbNav{display:flex;gap:10px;justify-content:center;margin-top:14px}
 @media(max-width:900px){.stickyBar{display:flex}#radial{bottom:86px}#topBtn{bottom:86px}#toasts{bottom:154px}footer{padding-bottom:120px}.timeline{grid-template-columns:1fr 1fr}.fanCard{margin:0 -52px}}
 @media(max-width:560px){.timeline{grid-template-columns:1fr}}
+
+/* WhatsApp-style communication */
+.waTabs{display:flex;gap:8px;margin:14px 0;flex-wrap:wrap}.waTabOn{background:linear-gradient(135deg,var(--emerald),var(--navy))!important;color:#fff!important;border-color:transparent!important}
+.waWrap{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+.waList{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.waContacts{max-height:560px;overflow:auto;margin-top:10px;display:flex;flex-direction:column;gap:4px}
+.waContact{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:0;background:none;padding:10px;border-radius:14px;cursor:pointer;color:var(--ink)}
+.waContact:hover{background:var(--beige)}.waContact.on{background:color-mix(in srgb,var(--emerald) 16%,var(--card))}
+.waAva{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:900;background:linear-gradient(145deg,var(--emerald),var(--navy));flex:0 0 auto}
+.waMeta{flex:1;min-width:0}.waMeta b,.waMeta small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.waMeta small{color:var(--grey);font-size:12px}.waLast{color:var(--grey)}
+.waSide{font-size:11px;color:var(--grey);text-align:right}.waBadge{display:grid;place-items:center;background:var(--emerald);color:#fff;border-radius:50%;width:20px;height:20px;font-style:normal;font-weight:900;margin:4px 0 0 auto}
+.waMain{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.waHead{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px;flex-wrap:wrap}
+.waMsgs{height:420px;overflow:auto;padding:16px 6px;display:flex;flex-direction:column;gap:8px;background:radial-gradient(500px 260px at 90% 0,rgba(14,122,95,.10),transparent),var(--ivory);border-radius:14px;margin:12px 0}
+.waRow{display:flex}.waRow.me{justify-content:flex-end}
+.waBubble{background:var(--card);border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 13px;max-width:78%;box-shadow:0 6px 18px rgba(16,42,76,.10);word-break:break-word}
+.waBubble.me{background:#d9f2e3;border-color:#a9dcc0;border-radius:16px 16px 4px 16px;color:#10231a}
+[data-theme=dark] .waBubble.me{background:#14532d;color:#eafff2;border-color:#1f7a4d}
+.waBubble small{display:block;text-align:right;color:var(--grey);font-size:11px;margin-top:4px}
+.waTicks{color:#1d9bf0;font-weight:900;letter-spacing:-3px}
+.waMedia{max-width:280px;width:100%;border-radius:12px;display:block}
+.waEmoji{display:flex;gap:4px;flex-wrap:wrap;padding:8px;border:1px solid var(--line);border-radius:14px;margin-bottom:10px;background:var(--card)}
+.waEmoji button{border:0;background:none;font-size:22px;cursor:pointer;padding:5px;border-radius:10px}.waEmoji button:hover{background:var(--beige)}
+.waComposer{display:flex;gap:8px;align-items:center}.waComposer input[type=text]{flex:1;min-width:0}
+.waAttach{cursor:pointer;display:inline-flex;align-items:center}
+.waRec{background:#c0392b!important;color:#fff!important}
+.waCallAva{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;margin:18px auto;color:#fff;font-size:36px;font-weight:900;background:linear-gradient(145deg,var(--emerald),var(--navy))}
+@media(max-width:900px){.waWrap{grid-template-columns:1fr}.waContacts{max-height:260px}.waMsgs{height:360px}.waBubble{max-width:88%}}
 </style>
 </head>
 <body>
@@ -390,7 +420,7 @@ homework:[
 };
 const KEY="schoolErpDemoV1";
 let db;try{db=JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){db=structuredClone(seed)}
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));localStorage.setItem(KEY+"_ts",String(Date.now()))}catch(e){} if(window.fbSync)window.fbSync(db);if(window.sbSync)window.sbSync(db)};
 /* ---------- Modules config ---------- */
 const F=(k,l,t="text",opts)=>({k,l,t,opts});
 const modules={
@@ -458,18 +488,18 @@ function enterApp(){$("#public").style.display="none";$("#app").style.display="b
 $("#sideName").textContent=session.role+" Portal";$("#sideRole").textContent="Noor International · Sample Data";
 renderSide();show("dashboard");window.scrollTo({top:0,behavior:"smooth"})}
 function renderSide(){
-$("#sideNav").innerHTML=`<button class="sideBtn ${current==="dashboard"?"active":""}" data-mod="dashboard">📊 Dashboard</button>`+
+$("#sideNav").innerHTML=`<button class="sideBtn ${current==="dashboard"?"active":""}" data-mod="dashboard">📊 Dashboard</button><button class="sideBtn ${current==="chat"?"active":""}" data-mod="chat">💬 Chat & Live Meetings</button>`+
 roles[session.role].mods.map(m=>`<button class="sideBtn ${current===m?"active":""}" data-mod="${m}">${modules[m].icon} ${modules[m].label}</button>`).join("");
 $$("#sideNav .sideBtn").forEach(b=>b.onclick=()=>show(b.dataset.mod));
 }
 function show(mod){current=mod;page=1;query="";filter="";renderSide();
 $("#panel").innerHTML='<div class="skel"></div>';
-setTimeout(()=>{mod==="dashboard"?dashboard():tableView(mod)},180)}
+setTimeout(()=>{mod==="dashboard"?dashboard():mod==="chat"?chatView():tableView(mod)},180)}
 const money=n=>"Rs "+Number(n||0).toLocaleString("en-PK");
 function dashboard(){
 const fees=db.fees,rev=fees.reduce((a,f)=>a+ +f.paid,0),due=fees.reduce((a,f)=>a+(+f.amount-+f.paid),0);
 const present=db.attendance.filter(a=>a.status==="Present").length;
-$("#panel").innerHTML=`<div class="eyebrow">${esc(session.role)} Dashboard</div><h2>Overview</h2>
+$("#panel").innerHTML=`<div class="eyebrow">${esc(session.role)} Dashboard</div><h2>Overview</h2><div><span class="fbBadge ${window.fbStatus==="on"?"on":window.fbStatus==="off"?"off":""}" id="fbBadge"><span class="dot"></span><span id="fbBadgeText">${window.fbStatus==="on"?"Firebase Connected":window.fbStatus==="off"?"Firebase Offline — saving on this device":"Firebase Connecting…"}</span></span> <span class="fbBadge ${window.sbStatus==="on"?"on":window.sbStatus==="off"?"off":""}" id="sbBadge"><span class="dot"></span><span id="sbBadgeText">${window.sbStatus==="on"?"Supabase Connected":window.sbStatus==="off"?"Supabase Offline — saving on this device":"Supabase Connecting…"}</span></span><div class="fbNote">Admin data syncs to Firebase Firestore (collection: schoolErpDemo) and Supabase (table: erp_records) with offline fallback on this device. Security note: this demo uses demo database rules; for a real client, rules will be tightened with authenticated role-based access.</div></div>
 <div class="kpis">
 <div class="kpi"><span>Total Students</span><b>${db.students.length}</b><small>sample records</small></div>
 <div class="kpi"><span>Teachers</span><b>${db.teachers.length}</b><small>${db.teachers.filter(t=>t.status==="Active").length} active</small></div>
@@ -756,6 +786,277 @@ new MutationObserver(()=>{const c1=$("#chart1");
 if(c1&&!$("#chartLegend")){const d=document.createElement("div");d.className="legend";d.id="chartLegend";
 d.innerHTML='<span><i style="background:#0e7a5f"></i>Fees collected per student</span><span><i style="background:#b98a2f"></i>Attendance by status</span>';
 c1.closest(".grid2").after(d)}}).observe($("#panel"),{childList:true});
+
+/* ---------- WhatsApp-style Communication: Chat, Voice Notes, Calls, Live Meetings ---------- */
+const CHAT_KEY="schoolErpChatV1";
+let chatStore;
+try{chatStore=JSON.parse(localStorage.getItem(CHAT_KEY))||null}catch(e){chatStore=null}
+if(!chatStore||typeof chatStore!=="object")chatStore={msgs:{},meetings:null,unread:{}};
+if(!Array.isArray(chatStore.meetings))chatStore.meetings=[
+{id:"MTG-1",title:"Grade 9 Biology Live Class",host:"Dr. Sara Malik",when:"2026-12-28T10:00",room:"grade9-biology",participants:32},
+{id:"MTG-2",title:"Parents Meeting — Mid Term Results",host:"School Admin Office",when:"2026-12-29T16:00",room:"parents-midterm",participants:48},
+{id:"MTG-3",title:"Staff Weekly Meeting",host:"Super Admin",when:"2026-12-30T09:00",room:"staff-weekly",participants:18}];
+const saveChat=()=>{try{localStorage.setItem(CHAT_KEY,JSON.stringify(chatStore))}catch(e){toast("Storage full: delete large attachments to save new messages")}};
+let activeChat=null,chatTab="chat",chatQuery="",callStream=null,callTimer=null,recorder=null,recChunks=[],recStream=null;
+function chatContacts(){
+const all=[{id:"admin",name:"School Admin Office",role:"Admin",sub:"Office · online"}];
+(db.teachers||[]).forEach(t=>all.push({id:"t-"+t.id,name:t.name,role:"Teacher",sub:t.subject+" · "+t.dept}));
+(db.students||[]).forEach(s=>all.push({id:"s-"+s.id,name:s.name,role:"Student",sub:s.cls+" · Section "+s.section}));
+(db.parents||[]).forEach(p=>all.push({id:"p-"+p.id,name:p.name,role:"Parent",sub:"Parent of "+p.child}));
+(db.hr||[]).forEach(h=>all.push({id:"h-"+h.id,name:h.name,role:"Staff",sub:h.role+" · "+h.dept}));
+all.push({id:"grp-grade9",name:"Grade 9 Class Group",role:"Group",sub:"32 participants"});
+all.push({id:"grp-parents",name:"Parents Group",role:"Group",sub:"120 participants"});
+all.push({id:"grp-staff",name:"Teachers & Staff Group",role:"Group",sub:"24 participants"});
+const r=session?session.role:"Super Admin";
+if(r==="Student")return all.filter(c=>["Teacher","Admin"].includes(c.role)||c.id==="grp-grade9");
+if(r==="Parent")return all.filter(c=>["Teacher","Admin"].includes(c.role)||c.id==="grp-parents");
+if(r==="Teacher")return all.filter(c=>["Student","Parent","Staff","Admin","Group"].includes(c.role));
+return all;
+}
+function seedChat(){
+if(Object.keys(chatStore.msgs).length)return;
+const now=Date.now();
+chatStore.msgs={
+"admin":[{from:"them",type:"text",text:"Welcome to the school communication centre. Message us any time.",time:now-86400000}],
+"grp-grade9":[{from:"them",type:"text",text:"Biology live class tomorrow at 10:00 AM. Please join on time.",time:now-3600000}],
+"grp-parents":[{from:"them",type:"text",text:"Mid term result meeting is scheduled. Details are in Live Meetings.",time:now-7200000}]};
+const t=chatContacts().find(c=>c.role==="Teacher");
+if(t)chatStore.msgs[t.id]=[{from:"them",type:"text",text:"Hello, how are you? Homework for this week has been assigned.",time:now-1800000}];
+saveChat();
+}
+const initials=n=>n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("");
+const fmtTime=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const roomSlug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"room";
+const jitsiUrl=room=>"https://meet.jit.si/school-erp-demo-"+roomSlug(room);
+function lastMsg(id){const m=chatStore.msgs[id]||[];return m[m.length-1]}
+function chatView(){
+seedChat();
+const contacts=chatContacts();
+if(!activeChat||!contacts.some(c=>c.id===activeChat))activeChat=contacts[0]?contacts[0].id:null;
+$("#panel").innerHTML=`<div class="eyebrow">💬 Communication</div><h2>Chat, Calls & Live Meetings</h2>
+<p style="color:var(--grey)">Message students, teachers, parents and staff. Send text, emoji, voice notes, photos, videos and documents. Start a voice or video call, or join a live meeting where many people can join together. Live meetings run on <b>Jitsi Meet</b> — share the meeting link and anyone invited can join with video, voice, chat and screen share.</p>
+<div class="waTabs"><button class="mini ${chatTab==="chat"?"waTabOn":""}" id="tabChat">💬 Chats</button>
+<button class="mini ${chatTab==="meetings"?"waTabOn":""}" id="tabMeet">🎥 Live Meetings (${chatStore.meetings.length})</button></div>
+<div id="chatArea"></div>`;
+$("#tabChat").onclick=()=>{chatTab="chat";chatView()};
+$("#tabMeet").onclick=()=>{chatTab="meetings";chatView()};
+chatTab==="chat"?renderChats():renderMeetings();
+}
+function renderChats(){
+const contacts=chatContacts().filter(c=>!chatQuery||(c.name+" "+c.role+" "+c.sub).toLowerCase().includes(chatQuery)||(chatStore.msgs[c.id]||[]).some(m=>(m.text||"").toLowerCase().includes(chatQuery)));
+const active=chatContacts().find(c=>c.id===activeChat);
+$("#chatArea").innerHTML=`<div class="waWrap">
+<div class="waList">
+<input id="chatSearch" type="search" placeholder="Search chats…" value="${esc(chatQuery)}" aria-label="Search chats">
+<div class="waContacts">${contacts.length?contacts.map(c=>{const lm=lastMsg(c.id);const un=chatStore.unread[c.id]||0;
+return `<button class="waContact ${c.id===activeChat?"on":""}" data-chat="${esc(c.id)}">
+<span class="waAva">${esc(initials(c.name))}</span>
+<span class="waMeta"><b>${esc(c.name)}</b><small>${esc(c.role)} · ${esc(c.sub)}</small>
+<small class="waLast">${lm?esc(lm.type==="text"?lm.text:lm.type==="audio"?"🎤 Voice note":lm.type==="image"?"📷 Photo":lm.type==="video"?"🎬 Video":"📎 "+(lm.name||"Document")):"Start a conversation"}</small></span>
+<span class="waSide">${lm?fmtTime(lm.time):""}${un?`<i class="waBadge">${un}</i>`:""}</span></button>`}).join(""):'<div class="empty">No chats found.</div>'}</div></div>
+<div class="waMain">
+${active?`<div class="waHead"><span class="waAva">${esc(initials(active.name))}</span>
+<div style="flex:1;min-width:0"><b>${esc(active.name)}</b><small style="display:block;color:var(--grey)">${esc(active.role)} · ${esc(active.sub)}</small></div>
+<button class="mini" id="voiceCallBtn" title="Voice call" aria-label="Voice call">📞</button>
+<button class="mini" id="videoCallBtn" title="Video call" aria-label="Video call">🎥</button>
+<a class="mini" href="${jitsiUrl(active.id)}" target="_blank" rel="noopener" title="Start live meeting on Jitsi Meet">👥 Live</a></div>
+<div class="waMsgs" id="waMsgs"></div>
+<div class="waEmoji" id="waEmoji" style="display:none">${["😀","😂","😊","😍","👍","👏","🙏","🎉","📚","✏️","🏆","❤️","✅","⏰","📌","🤔"].map(e=>`<button data-emoji="${e}" aria-label="Emoji ${e}">${e}</button>`).join("")}</div>
+<div class="waComposer">
+<button class="mini" id="emojiBtn" aria-label="Emoji picker">😊</button>
+<label class="mini waAttach" aria-label="Attach photo, video or document">📎<input id="attachInput" type="file" accept="image/*,video/*,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt" hidden></label>
+<input id="msgInput" type="text" placeholder="Type a message…" maxlength="1000" aria-label="Type a message">
+<button class="mini" id="micBtn" aria-label="Record voice note">🎤</button>
+<button class="btn primary small" id="sendBtn">Send</button></div>
+<small style="color:var(--grey)">Attachments up to 2 MB in this demo. Messages are saved in your browser.</small>`
+:'<div class="empty">Select a contact to start chatting.</div>'}
+</div></div>`;
+const si=$("#chatSearch");si.oninput=e=>{chatQuery=e.target.value.toLowerCase();renderChats();const n=$("#chatSearch");n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+$$("[data-chat]").forEach(b=>b.onclick=()=>{activeChat=b.dataset.chat;chatStore.unread[activeChat]=0;saveChat();renderChats()});
+if(!active)return;
+renderMsgs();
+const send=()=>{const v=$("#msgInput").value.trim();if(!v)return;$("#msgInput").value="";pushMsg({from:"me",type:"text",text:v})};
+$("#sendBtn").onclick=send;
+$("#msgInput").onkeydown=e=>{if(e.key==="Enter")send()};
+$("#emojiBtn").onclick=()=>{const p=$("#waEmoji");p.style.display=p.style.display==="none"?"flex":"none"};
+$$("[data-emoji]").forEach(b=>b.onclick=()=>{$("#msgInput").value+=b.dataset.emoji;$("#msgInput").focus()});
+$("#attachInput").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+if(f.size>2000000){toast("File is larger than 2 MB. Please choose a smaller file.");return}
+const type=f.type.startsWith("image/")?"image":f.type.startsWith("video/")?"video":f.type.startsWith("audio/")?"audio":"file";
+const rd=new FileReader();rd.onload=()=>pushMsg({from:"me",type:type,text:"",dataUrl:rd.result,name:f.name});
+rd.onerror=()=>toast("Could not read that file.");rd.readAsDataURL(f)};
+$("#micBtn").onclick=toggleRecord;
+$("#voiceCallBtn").onclick=()=>startCall("voice",active);
+$("#videoCallBtn").onclick=()=>startCall("video",active);
+}
+function renderMsgs(){
+const box=$("#waMsgs");if(!box)return;
+const msgs=chatStore.msgs[activeChat]||[];
+box.innerHTML=msgs.length?msgs.map(m=>{
+let body="";
+if(m.type==="image")body=`<img class="waMedia" src="${esc(m.dataUrl)}" alt="Shared photo">`;
+else if(m.type==="video")body=`<video class="waMedia" src="${esc(m.dataUrl)}" controls></video>`;
+else if(m.type==="audio")body=`<div>🎤 Voice note</div><audio src="${esc(m.dataUrl)}" controls style="max-width:240px"></audio>`;
+else if(m.type==="file")body=`<a href="${esc(m.dataUrl)}" download="${esc(m.name||"document")}">📎 ${esc(m.name||"Document")} — tap to download</a>`;
+if(m.text)body+=`<div>${esc(m.text)}</div>`;
+return `<div class="waRow ${m.from==="me"?"me":""}"><div class="waBubble ${m.from==="me"?"me":""}">${body}
+<small>${fmtTime(m.time)} ${m.from==="me"?'<span class="waTicks" title="Delivered">✓✓</span>':""}</small></div></div>`}).join("")
+:'<div class="empty">No messages yet. Say hello below.</div>';
+box.scrollTop=box.scrollHeight;
+}
+function pushMsg(m){
+m.time=Date.now();m.text=String(m.text||"").slice(0,1000);
+(chatStore.msgs[activeChat]=chatStore.msgs[activeChat]||[]).push(m);saveChat();renderMsgs();
+const target=activeChat;
+setTimeout(()=>{if(!chatStore.msgs[target])return;
+chatStore.msgs[target].push({from:"them",type:"text",text:"Received, thank you. We will reply shortly.",time:Date.now()});
+if(activeChat!==target||current!=="chat")chatStore.unread[target]=(chatStore.unread[target]||0)+1;
+saveChat();if(current==="chat"&&chatTab==="chat")renderChats()},1400);
+}
+async function toggleRecord(){
+const btn=$("#micBtn");
+if(recorder&&recorder.state==="recording"){recorder.stop();return}
+if(!navigator.mediaDevices||!window.MediaRecorder){toast("Voice recording is not supported in this browser.");return}
+try{recStream=await navigator.mediaDevices.getUserMedia({audio:true})}
+catch(e){toast("Microphone permission was not given, so the voice note cannot be recorded.");return}
+recChunks=[];recorder=new MediaRecorder(recStream);
+recorder.ondataavailable=e=>{if(e.data.size)recChunks.push(e.data)};
+recorder.onstop=()=>{recStream.getTracks().forEach(t=>t.stop());btn.textContent="🎤";btn.classList.remove("waRec");
+const blob=new Blob(recChunks,{type:recorder.mimeType||"audio/webm"});
+if(blob.size>2000000){toast("Voice note is too large to save in this demo. Please record a shorter note.");return}
+const rd=new FileReader();rd.onload=()=>pushMsg({from:"me",type:"audio",text:"",dataUrl:rd.result,name:"voice-note"});
+rd.readAsDataURL(blob);toast("Voice note sent")};
+recorder.start();btn.textContent="⏹ Stop";btn.classList.add("waRec");toast("Recording voice note… tap Stop to send.");
+setTimeout(()=>{if(recorder&&recorder.state==="recording")recorder.stop()},60000);
+}
+function startCall(kind,contact){
+const url=jitsiUrl(contact.id);let secs=0;
+openModal(`<h2>${kind==="video"?"🎥 Video Call":"📞 Voice Call"} — ${esc(contact.name)}</h2>
+<p style="color:var(--grey)" id="callStatus">Starting your ${kind==="video"?"camera and microphone":"microphone"}…</p>
+${kind==="video"?'<video id="callVideo" autoplay muted playsinline style="width:100%;border-radius:16px;background:#0a1e38;aspect-ratio:16/9;object-fit:cover"></video>':'<div class="waCallAva">'+esc(initials(contact.name))+'</div>'}
+<p><b id="callTimer">00:00</b> · To talk with many people together, join the live meeting on Jitsi Meet and share the link.</p>
+<div class="ctaRow">
+<button class="btn ghost small" id="muteBtn">🔇 Mute</button>
+${kind==="video"?'<button class="btn ghost small" id="camBtn">📷 Camera Off</button>':""}
+<a class="btn gold small" href="${url}" target="_blank" rel="noopener">👥 Join Live Meeting (Jitsi)</a>
+<button class="btn primary small" id="endCallBtn">End Call</button></div>`);
+const stopAll=()=>{if(callStream){callStream.getTracks().forEach(t=>t.stop());callStream=null}
+if(callTimer){clearInterval(callTimer);callTimer=null}};
+callTimer=setInterval(()=>{secs++;const t=$("#callTimer");if(!t||!$("#modalBack").classList.contains("open")){stopAll();return}
+t.textContent=String(Math.floor(secs/60)).padStart(2,"0")+":"+String(secs%60).padStart(2,"0")},1000);
+$("#endCallBtn").onclick=()=>{stopAll();closeModal();toast("Call ended")};
+$("#muteBtn").onclick=e=>{if(!callStream)return;const tr=callStream.getAudioTracks()[0];if(tr){tr.enabled=!tr.enabled;e.target.textContent=tr.enabled?"🔇 Mute":"🔊 Unmute"}};
+const cam=$("#camBtn");if(cam)cam.onclick=e=>{if(!callStream)return;const tr=callStream.getVideoTracks()[0];if(tr){tr.enabled=!tr.enabled;e.target.textContent=tr.enabled?"📷 Camera Off":"📷 Camera On"}};
+if(!navigator.mediaDevices){$("#callStatus").textContent="Camera/microphone is not supported in this browser. You can still join the live meeting on Jitsi Meet.";return}
+navigator.mediaDevices.getUserMedia({audio:true,video:kind==="video"}).then(stream=>{
+callStream=stream;const st=$("#callStatus");if(st)st.textContent="You are connected in preview. Invite others with the live meeting link.";
+const v=$("#callVideo");if(v)v.srcObject=stream;
+}).catch(()=>{const st=$("#callStatus");if(st)st.textContent="Camera/microphone permission was not given. Allow permission to preview, or join the live meeting on Jitsi Meet."});
+}
+function renderMeetings(){
+$("#chatArea").innerHTML=`<div class="grid2">
+<div class="card"><h3>Schedule a Live Class / Meeting</h3>
+<label>Title</label><input id="mtTitle" maxlength="80" placeholder="e.g. Grade 10 Chemistry Live Class">
+<label>Date & time</label><input id="mtWhen" type="datetime-local">
+<label>Host</label><input id="mtHost" maxlength="60" value="${esc(session.role)}">
+<div class="err" id="mtErr"></div>
+<button class="btn primary small" id="mtAdd">+ Schedule Meeting</button>
+<p style="color:var(--grey)">Meetings run on <b>Jitsi Meet</b>. Share the join link — many students, teachers and parents can join together with video, voice, chat and screen share. No account is needed to join.</p></div>
+<div>${chatStore.meetings.map(m=>`<div class="card" style="margin-bottom:14px">
+<div class="eyebrow">🎥 Live Meeting</div><h3>${esc(m.title)}</h3>
+<p>Host: <b>${esc(m.host)}</b> · ${esc(new Date(m.when).toLocaleString())}<br>👥 ${esc(m.participants)} participants expected</p>
+<div class="ctaRow"><a class="btn primary small" href="${jitsiUrl(m.room)}" target="_blank" rel="noopener">Join Live Meeting</a>
+<button class="btn ghost small" data-copy="${esc(jitsiUrl(m.room))}">Copy Invite Link</button>
+<button class="mini" data-delmt="${esc(m.id)}">Delete</button></div></div>`).join("")||'<div class="empty">No meetings scheduled yet.</div>'}</div></div>`;
+$("#mtAdd").onclick=()=>{
+const title=$("#mtTitle").value.trim(),when=$("#mtWhen").value,host=$("#mtHost").value.trim()||session.role;
+if(!title||!when){$("#mtErr").textContent="Please enter a meeting title and date/time.";return}
+chatStore.meetings.unshift({id:"MTG-"+Date.now(),title:title,host:host,when:when,room:roomSlug(title)+"-"+Date.now().toString(36),participants:1});
+saveChat();toast("Live meeting scheduled");renderMeetings();chatViewRefreshTabs()};
+$$("[data-copy]").forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);toast("Invite link copied")}catch(e){toast(b.dataset.copy)}});
+$$("[data-delmt]").forEach(b=>b.onclick=()=>{chatStore.meetings=chatStore.meetings.filter(m=>m.id!==b.dataset.delmt);saveChat();toast("Meeting deleted");renderMeetings()});
+}
+function chatViewRefreshTabs(){const t=$("#tabMeet");if(t)t.textContent="🎥 Live Meetings ("+chatStore.meetings.length+")"}
+
+</script>
+<script>
+/* Firebase sync (lazy loaded so page speed is not affected) */
+(function(){
+var cfg={apiKey:"AIzaSyCBHBs28VZuzD8RkaT4cHKK0D4zociJVTA",authDomain:"school-erp-demo-a5b06.firebaseapp.com",projectId:"school-erp-demo-a5b06",storageBucket:"school-erp-demo-a5b06.firebasestorage.app",messagingSenderId:"602140956563",appId:"1:602140956563:web:7ab9a90000b5f328d5fa66"};
+window.fbStatus="connecting";
+var docRef=null,pending=null,timer=null,lastToast=0,offlineToastShown=false;
+function setStatus(st){window.fbStatus=st;var b=document.getElementById("fbBadge"),t=document.getElementById("fbBadgeText");
+ if(b){b.className="fbBadge "+(st==="on"?"on":st==="off"?"off":"")}
+ if(t){t.textContent=st==="on"?"Firebase Connected":st==="off"?"Firebase Offline \u2014 saving on this device":"Firebase Connecting\u2026"}}
+function push(data){if(!docRef){pending=data;return}
+ var now=Date.now();
+ docRef.set({data:data,updatedAt:now,source:"school-erp-demo"},{merge:true}).then(function(){
+  setStatus("on");offlineToastShown=false;
+  if(now-lastToast>5000){lastToast=now;if(typeof toast==="function")toast("Saved to Firebase")}
+ }).catch(function(){setStatus("off");
+  if(!offlineToastShown){offlineToastShown=true;if(typeof toast==="function")toast("Firebase offline \u2014 data saved on this device")}});
+}
+window.fbSync=function(data){pending=data;clearTimeout(timer);timer=setTimeout(function(){push(pending)},800)};
+function loadScript(src){return new Promise(function(res,rej){var el=document.createElement("script");el.src=src;el.async=true;el.onload=res;el.onerror=rej;document.head.appendChild(el)})}
+function init(){
+ loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js")
+ .then(function(){return loadScript("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js")})
+ .then(function(){
+  if(!firebase.apps.length)firebase.initializeApp(cfg);
+  docRef=firebase.firestore().collection("schoolErpDemo").doc("state");
+  return docRef.get();
+ }).then(function(snap){
+  setStatus("on");
+  var localTs=0;try{localTs=+localStorage.getItem("schoolErpDemoV1_ts")||0}catch(e){}
+  if(snap&&snap.exists){var r=snap.data();
+   if(r&&r.data&&r.updatedAt&&r.updatedAt>localTs){
+    try{db=r.data;localStorage.setItem("schoolErpDemoV1",JSON.stringify(db));localStorage.setItem("schoolErpDemoV1_ts",String(r.updatedAt));
+     if(typeof session!=="undefined"&&session&&typeof show==="function")show(current);
+     if(typeof toast==="function")toast("Latest data loaded from Firebase");
+    }catch(e){}
+   }
+  }else if(typeof db!=="undefined"){push(db)}
+  if(pending){var d=pending;pending=null;push(d)}
+ }).catch(function(){setStatus("off")});
+}
+if("requestIdleCallback" in window){requestIdleCallback(init,{timeout:3000})}
+else{window.addEventListener("load",function(){setTimeout(init,600)})}
+})();
+</script>
+<script>
+/* Supabase sync via REST (non-blocking, offline fallback on this device) */
+(function(){
+var SB_URL="https://yrqfuxtegqkwykhqkher.supabase.co";
+var SB_KEY="sb_publishable_rmNsyrD6QyQ1MhCFeNoeDg_o-KGt-eU";
+window.sbStatus="connecting";
+var rowId=null,pending=null,timer=null,lastToast=0,offlineToastShown=false,ready=false;
+function setStatus(st){window.sbStatus=st;var b=document.getElementById("sbBadge"),t=document.getElementById("sbBadgeText");
+ if(b){b.className="fbBadge "+(st==="on"?"on":st==="off"?"off":"")}
+ if(t){t.textContent=st==="on"?"Supabase Connected":st==="off"?"Supabase Offline \u2014 saving on this device":"Supabase Connecting\u2026"}}
+function headers(extra){var h={"apikey":SB_KEY,"Authorization":"Bearer "+SB_KEY,"Content-Type":"application/json"};if(extra)for(var k in extra)h[k]=extra[k];return h}
+function fail(){setStatus("off");if(!offlineToastShown){offlineToastShown=true;if(typeof toast==="function")toast("Supabase offline \u2014 data saved on this device")}}
+function ok(){setStatus("on");offlineToastShown=false;var now=Date.now();if(now-lastToast>5000){lastToast=now;if(typeof toast==="function")toast("Saved to Supabase")}}
+function push(data){
+ var payload={module:"state",data:{state:data,updatedAt:Date.now(),source:"school-erp-demo"}};
+ var req=rowId
+  ?fetch(SB_URL+"/rest/v1/erp_records?id=eq."+encodeURIComponent(rowId),{method:"PATCH",headers:headers({"Prefer":"return=minimal"}),body:JSON.stringify(payload)})
+  :fetch(SB_URL+"/rest/v1/erp_records",{method:"POST",headers:headers({"Prefer":"return=representation"}),body:JSON.stringify(payload)})
+     .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+     .then(function(rows){if(rows&&rows[0])rowId=rows[0].id});
+ req.then(function(r){if(r&&!r.ok)throw new Error(r.status);ok()}).catch(fail);
+}
+window.sbSync=function(data){pending=data;clearTimeout(timer);timer=setTimeout(function(){if(ready)push(pending)},900)};
+function init(){
+ fetch(SB_URL+"/rest/v1/erp_records?module=eq.state&select=id&order=created_at.desc&limit=1",{headers:headers()})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+ .then(function(rows){ready=true;if(rows&&rows[0])rowId=rows[0].id;setStatus("on");
+   if(pending){var d=pending;pending=null;push(d)}
+   else if(!rowId&&typeof db!=="undefined"){push(db)}})
+ .catch(function(){ready=true;fail()});
+}
+if("requestIdleCallback" in window){requestIdleCallback(init,{timeout:3500})}
+else{window.addEventListener("load",function(){setTimeout(init,800)})}
+})();
 </script>
 </body>
 </html>
