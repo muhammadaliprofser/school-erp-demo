@@ -248,7 +248,7 @@ main,footer{position:relative;z-index:2}
 
 <section id="admissions"><div class="grid2">
 <div class="card reveal"><div class="eyebrow">Online Admission</div><h2>Apply in two minutes</h2>
-<p>Submit the enquiry and it appears instantly in the Admin admissions list inside this demo.</p>
+<p>Submit the application and our admissions office will contact you.</p>
 <form id="admForm" novalidate>
 <label>Student full name *</label><input name="name" required placeholder="e.g. Ahmed Raza">
 <label>Class applying for *</label><select name="cls" required><option value="">Select class</option><option>Grade 1</option><option>Grade 5</option><option>Grade 9</option><option>Grade 10</option><option>Intermediate Part I</option><option>BS Computer Science</option></select>
@@ -291,7 +291,7 @@ main,footer{position:relative;z-index:2}
 <div class="fanCard" tabindex="0"><div class="icon">🧑‍🎓</div><h3>Student Portal</h3><p>Attendance, results, homework and LMS in one place.</p><button class="mini" data-login>Open Portal</button></div>
 <div class="fanCard" tabindex="0"><div class="icon">👨‍👩‍👧</div><h3>Parent Portal</h3><p>Fee vouchers, progress and teacher messages.</p><button class="mini" data-login>Open Portal</button></div>
 <div class="fanCard" tabindex="0"><div class="icon">👩‍🏫</div><h3>Teacher Portal</h3><p>Marks entry, lesson plans and class attendance.</p><button class="mini" data-login>Open Portal</button></div>
-<div class="fanCard" tabindex="0"><div class="icon">💳</div><h3>Accounts Portal</h3><p>Fees, payroll, expenses and financial reports.</p><button class="mini" data-login>Open Portal</button></div>
+<div class="fanCard" tabindex="0"><div class="icon">🎓</div><h3>Admissions</h3><p>Apply online for the new academic session.</p><a class="mini" href="#admissions">Admission Now</a></div>
 </div>
 <div class="grid2" style="margin-top:18px">
 <div class="glassPanel reveal"><h3>Stay Updated</h3><p>Admission alerts and campus news, once a month.</p>
@@ -444,7 +444,7 @@ const roles={
 "Super Admin":{user:"admin",pass:"admin123",mods:Object.keys(modules)},
 "Student":{user:"student",pass:"student123",mods:["attendance","exams","fees","library","courses","homework","notices"]},
 "Parent":{user:"parent",pass:"parent123",mods:["attendance","exams","fees","homework","notices","transport"]},
-"Teacher":{user:"teacher",pass:"teacher123",mods:["students","attendance","exams","courses","homework","notices"]},
+"Teacher":{user:"teacher",pass:"teacher123",mods:["students","parents","attendance","exams","courses","homework","library","notices"]},
 "Accountant":{user:"accounts",pass:"accounts123",mods:["fees","hr","inventory","notices"]},
 "Librarian":{user:"library",pass:"library123",mods:["library","students","notices"]},
 "Transport Manager":{user:"transport",pass:"transport123",mods:["transport","students","notices"]},
@@ -1058,5 +1058,408 @@ if("requestIdleCallback" in window){requestIdleCallback(init,{timeout:3500})}
 else{window.addEventListener("load",function(){setTimeout(init,800)})}
 })();
 </script>
+<style>
+/* Realistic upgrade */
+.hero h1{letter-spacing:-.02em}.hero .lead{font-size:19px;line-height:1.65}
+.btn{transition:transform .18s,box-shadow .18s}.btn:hover{transform:translateY(-2px)}
+.card,.kpi{transition:transform .2s,box-shadow .2s}.card:hover,.kpi:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.admNow{font-size:17px;padding:15px 26px!important}
+.authTabs{display:flex;gap:8px;margin:14px 0}.authTabs button{flex:1}
+.queueRow{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0;background:var(--card)}
+.queueRow small{color:var(--grey);display:block}
+.noteBox{border:1px solid var(--gold);background:color-mix(in srgb,var(--beige) 55%,transparent);border-radius:14px;padding:13px 15px;margin:14px 0;line-height:1.55}
+.credBox{border:2px dashed var(--emerald);border-radius:14px;padding:14px;margin:12px 0;font-size:16px;line-height:1.7}
+@media(max-width:700px){.queueRow{flex-direction:column;align-items:stretch}}
+</style>
+<script>
+/* ===== Realistic upgrade: accounts, admission inbox, WhatsApp queue, exams, analytics ===== */
+(function(){
+"use strict";
+const origShow=show,origDashboard=dashboard,origRenderMeetings=renderMeetings,origPill=pill;
+pill=function(s){if(s==="Sent"||s==="A+"||s==="A")return `<span class="pill">${esc(s)}</span>`;if(s==="Queued"||s==="Scheduled"||s==="B"||s==="C")return `<span class="pill warn">${esc(s)}</span>`;return origPill(s)};
+const hashPw=s=>{let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return "h"+h.toString(36)};
+const uid=p=>p+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+const rolePanel={"Super Admin":"Super Admin","Admin":"Super Admin","Student":"Student","Parent":"Parent","Teacher":"Teacher","Accountant":"Accountant","Librarian":"Librarian","Transport Manager":"Transport Manager","HR Manager":"HR Manager","Exam Controller":"Exam Controller"};
+function ensureData(){
+ if(!Array.isArray(db.users)){db.users=Object.keys(roles).map(r=>({id:uid("USR"),name:r,username:roles[r].user,email:"",phone:"",passwordHash:hashPw(roles[r].pass),role:r,status:"Active",createdBy:"System"}))}
+ if(!Array.isArray(db.inbox))db.inbox=(db.admissions||[]).map(a=>({id:uid("APP"),student:a.name,cls:a.cls,parent:"",phone:a.phone,email:"",message:"",status:a.status==="Approved"?"Approved":a.status==="Rejected"?"Rejected":a.status==="Waiting List"?"Waiting List":"Pending",date:a.date,credentials:""}));
+ if(!Array.isArray(db.waQueue))db.waQueue=[];
+ if(!Array.isArray(db.examDefs))db.examDefs=[{id:uid("EXD"),name:"Mid Term",cls:"Grade 9",subject:"Mathematics",total:100,date:"2026-12-28",status:"Published"}];
+ if(!db.feeSettings)db.feeSettings={month:"January 2027",amount:11000,dueDay:10};
+ if(typeof db.resultsPublished!=="boolean")db.resultsPublished=true;
+}
+ensureData();
+function extraMods(){
+ const r=session?session.role:"";
+ if(r==="Super Admin")return[["inbox","📥 Admission Inbox"],["accounts","👤 User Accounts"],["waFees","💬 WhatsApp Fee Queue"],["examCenter","🏅 Exam Centre"],["analytics","📈 Analytics"]];
+ if(r==="Accountant")return[["waFees","💬 WhatsApp Fee Queue"],["analytics","📈 Analytics"]];
+ if(r==="Exam Controller"||r==="Teacher")return[["examCenter","🏅 Exam Centre"],["analytics","📈 Analytics"]];
+ return[];
+}
+renderSide=function(){
+ const ex=extraMods();
+ $("#sideNav").innerHTML=`<button class="sideBtn ${current==="dashboard"?"active":""}" data-mod="dashboard">📊 Dashboard</button><button class="sideBtn ${current==="chat"?"active":""}" data-mod="chat">💬 Chat & Live Meetings</button>`+
+ ex.map(m=>`<button class="sideBtn ${current===m[0]?"active":""}" data-mod="${m[0]}">${m[1]}${m[0]==="inbox"&&db.inbox.filter(a=>a.status==="Pending").length?" ("+db.inbox.filter(a=>a.status==="Pending").length+")":""}</button>`).join("")+
+ roles[session.role].mods.map(m=>`<button class="sideBtn ${current===m?"active":""}" data-mod="${m}">${modules[m].icon} ${modules[m].label}</button>`).join("");
+ $$("#sideNav .sideBtn").forEach(b=>b.onclick=()=>show(b.dataset.mod));
+};
+show=function(mod){
+ const custom={accounts:accountsView,inbox:inboxView,waFees:waFeesView,examCenter:examCenterView,analytics:analyticsView};
+ if(session&&mod!=="dashboard"&&mod!=="chat"){
+  const allowed=roles[session.role].mods.concat(extraMods().map(m=>m[0]));
+  if(!allowed.includes(mod)){toast("This section is not available for your role.");mod="dashboard"}
+ }
+ if(custom[mod]){ensureData();current=mod;page=1;query="";filter="";renderSide();$("#panel").innerHTML='<div class="skel"></div>';setTimeout(custom[mod],160);return}
+ origShow(mod);
+};
+/* ---- Auth: register + login ---- */
+function doEnter(user){session={role:rolePanel[user.role]||"Student",name:user.name,username:user.username};closeModal();enterApp();
+ $("#sideName").textContent=user.name;$("#sideRole").textContent=session.role+" · Noor International";toast("Welcome, "+user.name)}
+loginModal=function(role,tab,principal){
+ ensureData();tab=principal?"login":(tab||"login");
+ openModal(`<h2>${principal?"Principal Login":tab==="register"?"Create Your Account":"User Login"}</h2>
+ <p style="color:var(--grey)">${principal?"Private access for the school principal only.":tab==="register"?"Register as a student, parent or teacher. Your own panel will open immediately.":"Sign in with your account. New here? Create an account in one minute."}</p>
+ ${principal?"":`<div class="authTabs"><button class="mini ${tab==="login"?"waTabOn":""}" id="tabLogin">Sign In</button><button class="mini ${tab==="register"?"waTabOn":""}" id="tabRegister">Register</button></div>`}
+ <div id="authBody"></div>`);
+ if(!principal){$("#tabLogin").onclick=()=>loginModal(role,"login");$("#tabRegister").onclick=()=>loginModal(role,"register")}
+ if(tab==="register"){
+  $("#authBody").innerHTML=`<form id="regForm" novalidate>
+  <label>Full name *</label><input name="name" required placeholder="e.g. Ahmed Raza">
+  <label>I am a *</label><select name="role"><option>Student</option><option>Parent</option><option>Teacher</option></select>
+  <label>Email *</label><input name="email" type="email" required placeholder="you@example.com">
+  <label>Mobile / WhatsApp *</label><input name="phone" required placeholder="0300-1234567">
+  <label>Username *</label><input name="username" required placeholder="choose a username">
+  <label>Password *</label><input name="password" type="password" required placeholder="at least 6 characters">
+  <div class="err" id="regErr"></div>
+  <div class="ctaRow"><button class="btn primary magnetic" type="submit">Create Account & Open My Panel <span class="arr">→</span></button>
+  <button class="btn ghost" type="button" onclick="closeModal()">Cancel</button></div></form>`;
+  $("#regForm").onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),g=k=>String(fd.get(k)||"").trim();
+   const name=g("name"),email=g("email").toLowerCase(),phone=g("phone"),username=g("username").toLowerCase(),password=g("password"),role=g("role");
+   const err=m=>{$("#regErr").textContent=m};
+   if(name.length<3)return err("Please enter your full name.");
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return err("Please enter a valid email address.");
+   if(phone.replace(/\D/g,"").length<10)return err("Please enter a valid mobile number.");
+   if(username.length<3)return err("Username must be at least 3 characters.");
+   if(password.length<6)return err("Password must be at least 6 characters.");
+   if(db.users.some(u=>u.username.toLowerCase()===username||(u.email&&u.email.toLowerCase()===email)))return err("This username or email is already registered. Please sign in.");
+   const user={id:uid("USR"),name,username,email,phone,passwordHash:hashPw(password),role,status:"Active",createdBy:"Self registration"};
+   db.users.unshift(user);save();doEnter(user)};
+ }else{
+  const r=principal?{user:"",pass:""}:(roles[role]&&role!=="Super Admin"?roles[role]:roles["Student"]);
+  $("#authBody").innerHTML=`<label>Username or email</label><input id="authUser" value="${esc(r.user)}">
+  <label>Password</label><input id="authPass" type="password" value="${esc(r.pass)}">
+  <div class="err" id="authErr"></div>
+  <div class="ctaRow"><button class="btn primary magnetic" id="authLogin">Sign In <span class="arr">→</span></button>
+  <button class="btn ghost" onclick="closeModal()">Cancel</button></div>
+  ${principal?"":'<p style="color:var(--grey);font-size:13px">Demo accounts: student/student123 · parent/parent123 · teacher/teacher123</p>'}`;
+  $("#authLogin").onclick=()=>{
+   const id=$("#authUser").value.trim().toLowerCase(),pw=$("#authPass").value;
+   const user=db.users.find(u=>(u.username.toLowerCase()===id||(u.email&&u.email.toLowerCase()===id))&&u.passwordHash===hashPw(pw));
+   if(!user){$("#authErr").textContent="Incorrect username or password.";return}
+   if(user.status!=="Active"){$("#authErr").textContent="This account is disabled. Please contact the school office.";return}
+   if((user.role==="Super Admin"||user.role==="Admin")&&!principal){$("#authErr").textContent="This account cannot sign in here.";return}
+   if(principal&&user.role!=="Super Admin"&&user.role!=="Admin"){$("#authErr").textContent="Principal access only. Please use the user login.";return}
+   doEnter(user)};
+  $("#authPass").onkeydown=e=>{if(e.key==="Enter")$("#authLogin").click()};
+ }
+};
+/* ---- Public: Admission Now prominent + Register ---- */
+(function publicUpgrade(){
+ const heroBtn=document.querySelector(".hero .ctaRow .btn.primary");
+ if(heroBtn){heroBtn.outerHTML='<a class="btn gold magnetic pulse admNow" href="#admissions">🎓 Admission Now</a>'}
+ const admLink=document.querySelector('.hero .ctaRow a[href="#admissions"]');
+ if(admLink&&admLink!==document.querySelector(".admNow"))admLink.remove();
+ const row=document.querySelector(".hero .ctaRow");
+ if(row){const b=document.createElement("button");b.className="btn primary magnetic";b.textContent="Create Account / Login";b.onclick=()=>loginModal("Student","register");row.appendChild(b)}
+ const nav=$("#mainNav"),loginBtn=nav?nav.querySelector("[data-login]"):null;
+ if(nav&&loginBtn){const b=document.createElement("button");b.className="btn gold small magnetic";b.textContent="Register";b.onclick=()=>loginModal("Student","register");nav.insertBefore(b,loginBtn)}
+ const mega=$("#mega");
+ if(mega)mega.innerHTML=["Student","Parent","Teacher"].map(r=>`<button data-role="${r}" style="text-align:left;border:0;background:none;cursor:pointer;padding:12px;border-radius:14px;color:var(--ink)"><b style="display:block">${r} Portal</b><span style="color:var(--grey);font-size:13px">Sign in or register as ${r.toLowerCase()}</span></button>`).join("");
+ const form=$("#admForm");
+ if(form&&!form.querySelector('[name="parent"]')){
+  const phoneLabel=[...form.querySelectorAll("label")].find(l=>l.textContent.includes("Parent mobile"));
+  const wrap=document.createElement("div");
+  wrap.innerHTML='<label>Parent / guardian name *</label><input name="parent" required placeholder="e.g. Muhammad Raza"><label>Parent email</label><input name="email" type="email" placeholder="parent@example.com">';
+  form.insertBefore(wrap,phoneLabel);
+  const h=form.closest(".card").querySelector("h2");if(h)h.textContent="Admission Now — apply online";
+  const p=form.closest(".card").querySelector("p");if(p)p.textContent="Fill this form and your application goes straight to our admissions office. After approval, the school creates the student account and shares the login details with you.";
+  const btn=form.querySelector('button[type="submit"]');if(btn)btn.innerHTML='Submit Admission Application <span class="arr">→</span>';
+ }
+ document.addEventListener("submit",e=>{
+  if(e.target.id!=="admForm")return;
+  e.preventDefault();e.stopPropagation();
+  ensureData();const fd=new FormData(e.target),g=k=>String(fd.get(k)||"").trim();
+  const name=g("name"),cls=g("cls"),parent=g("parent"),email=g("email"),phone=g("phone"),msg=g("msg");
+  if(name.length<3||!cls||parent.length<3||phone.replace(/\D/g,"").length<10||!$("#admConsent").checked){
+   $("#admErr").textContent="Please fill student name, class, parent name, a valid WhatsApp number and tick the consent box.";
+   e.target.classList.add("shake");setTimeout(()=>e.target.classList.remove("shake"),400);return}
+  $("#admErr").textContent="";
+  const app={id:uid("APP"),student:name,cls,parent,phone,email,message:msg,status:"Pending",date:new Date().toISOString().slice(0,10),credentials:""};
+  db.inbox.unshift(app);
+  db.admissions.unshift({id:"ADM-"+Math.floor(1000+Math.random()*9000),name,cls,phone,status:"Pending",date:app.date});
+  save();e.target.reset();
+  const tl=$("#admTimeline");if(tl)tl.innerHTML='<div class="timeline"><div class="tstep done" data-n="✓"><b>Application Received</b><p>Sent to our admissions office. Reference: '+esc(app.id)+'</p></div><div class="tstep" data-n="2"><b>Application Review</b><p>The school will call or WhatsApp you.</p></div><div class="tstep" data-n="3"><b>Student Account</b><p>Login details are created after approval.</p></div></div>';
+  toast("Admission application received. Reference "+app.id);
+ },true);
+})();
+/* ---- Admin: user accounts ---- */
+function accountsView(){
+ $("#panel").innerHTML=`<div class="eyebrow">👤 User Management</div><h2>User Accounts</h2>
+ <p style="color:var(--grey)">Create student, teacher, parent and admin accounts. Set the username and password yourself, then share them with the user.</p>
+ <div class="toolbar"><input id="accQ" type="search" placeholder="Search users…" aria-label="Search users">
+ <button class="btn primary small magnetic" id="accAdd">+ Create Account</button></div>
+ <div id="accList"></div>`;
+ const render=()=>{
+  const q=($("#accQ").value||"").toLowerCase();
+  const list=db.users.filter(u=>!q||(u.name+" "+u.username+" "+u.role+" "+u.email).toLowerCase().includes(q));
+  $("#accList").innerHTML=list.length?`<div class="tableWrap"><table><tr><th>Name</th><th>Username</th><th>Role</th><th>Contact</th><th>Status</th><th>Actions</th></tr>
+  ${list.map(u=>`<tr><td><b>${esc(u.name)}</b><br><small>${esc(u.createdBy||"")}</small></td><td>${esc(u.username)}</td><td>${esc(u.role)}</td>
+  <td>${esc(u.email||"—")}<br>${esc(u.phone||"")}</td><td>${pill(u.status)}</td>
+  <td style="white-space:nowrap"><button class="mini" data-acc-edit="${u.id}">Edit</button>
+  <button class="mini" data-acc-toggle="${u.id}">${u.status==="Active"?"Disable":"Enable"}</button>
+  <button class="mini" data-acc-del="${u.id}">Delete</button></td></tr>`).join("")}</table></div>`
+  :'<div class="empty">No user accounts found.</div>';
+  $$("[data-acc-edit]").forEach(b=>b.onclick=()=>accountForm(db.users.find(u=>u.id===b.dataset.accEdit)));
+  $$("[data-acc-toggle]").forEach(b=>b.onclick=()=>{const u=db.users.find(x=>x.id===b.dataset.accToggle);u.status=u.status==="Active"?"Disabled":"Active";save();render();toast(u.name+" account "+u.status.toLowerCase())});
+  $$("[data-acc-del]").forEach(b=>b.onclick=()=>{const u=db.users.find(x=>x.id===b.dataset.accDel);
+   openModal(`<h2>Delete account?</h2><p><b>${esc(u.name)}</b> (${esc(u.username)}) will no longer be able to sign in.</p>
+   <div class="ctaRow"><button class="btn primary" id="accYesDel">Yes, Delete</button><button class="btn ghost" onclick="closeModal()">Cancel</button></div>`);
+   $("#accYesDel").onclick=()=>{db.users=db.users.filter(x=>x.id!==u.id);save();closeModal();accountsView();toast("Account deleted")}});
+ };
+ $("#accQ").oninput=render;$("#accAdd").onclick=()=>accountForm(null);render();
+}
+function accountForm(u){
+ openModal(`<h2>${u?"Edit Account":"Create Account"}</h2><form id="accForm" novalidate>
+ <label>Full name *</label><input name="name" required value="${esc(u?u.name:"")}">
+ <label>Role *</label><select name="role">${["Student","Teacher","Parent","Super Admin","Accountant","Librarian","Transport Manager","HR Manager","Exam Controller"].map(r=>`<option ${u&&u.role===r?"selected":""}>${r}</option>`).join("")}</select>
+ <label>Username *</label><input name="username" required value="${esc(u?u.username:"")}">
+ <label>Email</label><input name="email" type="email" value="${esc(u?u.email:"")}">
+ <label>Mobile / WhatsApp</label><input name="phone" value="${esc(u?u.phone:"")}">
+ <label>${u?"New password (leave blank to keep)":"Password *"}</label><input name="password" type="password" placeholder="at least 6 characters">
+ <div class="err" id="accErr"></div>
+ <div class="ctaRow"><button class="btn primary magnetic" type="submit">${u?"Save Changes":"Create Account"} <span class="arr">→</span></button>
+ <button class="btn ghost" type="button" onclick="closeModal()">Cancel</button></div></form>`);
+ $("#accForm").onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target),g=k=>String(fd.get(k)||"").trim();
+  const name=g("name"),username=g("username").toLowerCase(),password=g("password");
+  if(name.length<3||username.length<3){$("#accErr").textContent="Name and username (3+ characters) are required.";return}
+  if(db.users.some(x=>x.username.toLowerCase()===username&&(!u||x.id!==u.id))){$("#accErr").textContent="This username is already taken.";return}
+  if(!u&&password.length<6){$("#accErr").textContent="Password must be at least 6 characters.";return}
+  if(u&&password&&password.length<6){$("#accErr").textContent="New password must be at least 6 characters.";return}
+  if(u){Object.assign(u,{name,username,role:g("role"),email:g("email"),phone:g("phone")});if(password)u.passwordHash=hashPw(password)}
+  else db.users.unshift({id:uid("USR"),name,username,email:g("email"),phone:g("phone"),passwordHash:hashPw(password),role:g("role"),status:"Active",createdBy:"Created by Admin"});
+  save();closeModal();accountsView();toast(u?"Account updated":"Account created for "+name)};
+}
+/* ---- Admin inbox: admissions ---- */
+function inboxView(){
+ const counts=s=>db.inbox.filter(a=>a.status===s).length;
+ $("#panel").innerHTML=`<div class="eyebrow">📥 Admissions</div><h2>Admin Inbox</h2>
+ <p style="color:var(--grey)">Every Admission Now application from the public website arrives here. Approve to create the student account automatically.</p>
+ <div class="kpis"><div class="kpi"><span>Pending</span><b>${counts("Pending")}</b></div><div class="kpi"><span>Approved</span><b>${counts("Approved")}</b></div>
+ <div class="kpi"><span>Waiting List</span><b>${counts("Waiting List")}</b></div><div class="kpi"><span>Rejected</span><b>${counts("Rejected")}</b></div></div>
+ <div style="margin-top:16px">${db.inbox.length?db.inbox.map(a=>`<div class="queueRow"><div>
+ <b>${esc(a.student)}</b> · ${esc(a.cls)} ${pill(a.status)}<small>Parent: ${esc(a.parent||"—")} · WhatsApp: ${esc(a.phone)}${a.email?" · "+esc(a.email):""} · ${esc(a.date)} · Ref ${esc(a.id)}</small>
+ ${a.message?`<small>“${esc(a.message)}”</small>`:""}${a.credentials?`<small>🔐 ${esc(a.credentials)}</small>`:""}</div>
+ <div class="ctaRow" style="margin:0">
+ ${a.status!=="Approved"?`<button class="btn primary small magnetic" data-app-approve="${a.id}">✓ Approve & Create Account</button>`:""}
+ ${a.status==="Pending"?`<button class="btn gold small" data-app-wait="${a.id}">Waiting List</button><button class="btn ghost small" data-app-reject="${a.id}">Reject</button>`:""}
+ <a class="btn ghost small" target="_blank" rel="noopener" href="https://wa.me/${waNumber(a.phone)}?text=${encodeURIComponent("Hello, how are you? This is Noor International School about the admission application for "+a.student+" ("+a.cls+").")}">WhatsApp Parent</a>
+ </div></div>`).join(""):'<div class="empty">No admission applications yet. They will appear here from the public Admission Now form.</div>'}</div>`;
+ $$("[data-app-approve]").forEach(b=>b.onclick=()=>approveApp(b.dataset.appApprove));
+ $$("[data-app-wait]").forEach(b=>b.onclick=()=>setAppStatus(b.dataset.appWait,"Waiting List"));
+ $$("[data-app-reject]").forEach(b=>b.onclick=()=>setAppStatus(b.dataset.appReject,"Rejected"));
+}
+function setAppStatus(id,status){const a=db.inbox.find(x=>x.id===id);a.status=status;
+ const adm=db.admissions.find(x=>x.name===a.student&&x.phone===a.phone);if(adm)adm.status=status;
+ save();inboxView();toast("Application marked "+status)}
+function approveApp(id){
+ const a=db.inbox.find(x=>x.id===id);a.status="Approved";
+ const adm=db.admissions.find(x=>x.name===a.student&&x.phone===a.phone);if(adm)adm.status="Approved";
+ if(!db.students.some(s=>s.name===a.student&&s.phone===a.phone))
+  db.students.unshift({id:"STU-"+Math.floor(1000+Math.random()*9000),name:a.student,cls:a.cls,section:"A",parent:a.parent||"Parent",phone:a.phone,status:"Active"});
+ if(a.parent&&!db.parents.some(p=>p.phone===a.phone))
+  db.parents.unshift({id:uid("PAR"),name:a.parent,child:a.student,phone:a.phone,status:"Active"});
+ let username=a.student.toLowerCase().replace(/[^a-z0-9]+/g,".").replace(/^\.|\.$/g,"");
+ if(db.users.some(u=>u.username===username))username=username+"."+Math.floor(10+Math.random()*90);
+ const password="Student@"+Math.floor(1000+Math.random()*9000);
+ db.users.unshift({id:uid("USR"),name:a.student,username,email:a.email||"",phone:a.phone,passwordHash:hashPw(password),role:"Student",status:"Active",createdBy:"Admission approval"});
+ a.credentials="Student login — Username: "+username+" · Password: "+password;
+ db.waQueue.unshift({id:uid("WA"),type:"Admission",parent:a.parent||"Parent",student:a.student,phone:a.phone,
+  message:"Hello, how are you? Congratulations! "+a.student+" has been admitted to "+a.cls+" at Noor International School. Student portal login — Username: "+username+" Password: "+password,
+  status:"Queued",created:new Date().toLocaleString()});
+ save();inboxView();
+ openModal(`<h2>🎉 Admission Approved</h2><p><b>${esc(a.student)}</b> is now enrolled in ${esc(a.cls)}. The student account has been created automatically.</p>
+ <div class="credBox">Username: <b>${esc(username)}</b><br>Password: <b>${esc(password)}</b></div>
+ <p style="color:var(--grey)">These login details are saved in the Admin Inbox and added to the WhatsApp queue for the parent.</p>
+ <div class="ctaRow"><a class="btn primary small" target="_blank" rel="noopener" href="https://wa.me/${waNumber(a.phone)}?text=${encodeURIComponent("Hello, how are you? Congratulations! "+a.student+" has been admitted to "+a.cls+". Student portal login — Username: "+username+" Password: "+password)}">Send on WhatsApp</a>
+ <button class="btn ghost small" onclick="closeModal()">Done</button></div>`);
+}
+/* ---- WhatsApp fee queue ---- */
+function waNumber(p){let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="92"+d.slice(1);if(!d.startsWith("92"))d="92"+d;return d}
+function parentList(){
+ const map=new Map();
+ (db.students||[]).forEach(s=>map.set(s.phone,{parent:s.parent,student:s.name,cls:s.cls,phone:s.phone}));
+ (db.parents||[]).forEach(p=>{if(!map.has(p.phone))map.set(p.phone,{parent:p.name,student:p.child,cls:"",phone:p.phone})});
+ return[...map.values()];
+}
+function waFeesView(){
+ const fs=db.feeSettings,parents=parentList();
+ $("#panel").innerHTML=`<div class="eyebrow">💬 WhatsApp Centre</div><h2>Monthly Fee Messages</h2>
+ <div class="noteBox"><b>How it works:</b> set the month and fee, press <b>Send Now</b> and a message queue is created inside the website for every parent. Open each message on WhatsApp with one click, or mark it sent. Fully automatic sending to all parents without opening WhatsApp needs the school's own <b>WhatsApp Business API</b> credentials — that connects here in the live client system. The queue and statuses below are real and saved.</div>
+ <div class="grid2"><div class="card"><h3>Fee Settings</h3>
+ <label>Fee month</label><input id="feeMonth" value="${esc(fs.month)}">
+ <label>Default monthly fee (Rs)</label><input id="feeAmount" type="number" value="${esc(fs.amount)}">
+ <label>Due day of month</label><input id="feeDue" type="number" min="1" max="28" value="${esc(fs.dueDay)}">
+ <div class="ctaRow"><button class="btn ghost small" id="feeSave">Save Settings</button>
+ <button class="btn primary magnetic" id="feeSendNow">🚀 Send Now to All Parents (${parents.length})</button></div></div>
+ <div class="card"><h3>Parents (${parents.length})</h3>
+ ${parents.map(p=>`<div class="queueRow"><div><b>${esc(p.parent)}</b><small>${esc(p.student)}${p.cls?" · "+esc(p.cls):""} · ${esc(p.phone)}</small></div></div>`).join("")||'<div class="empty">No parents yet.</div>'}
+ </div></div>
+ <h3 style="margin-top:22px">Message Queue (${db.waQueue.length})</h3>
+ <div>${db.waQueue.length?db.waQueue.map(q=>`<div class="queueRow"><div><b>${esc(q.type)} — ${esc(q.student)}</b> ${pill(q.status)}
+ <small>To: ${esc(q.parent)} · ${esc(q.phone)} · ${esc(q.created)}</small><small>${esc(q.message)}</small></div>
+ <div class="ctaRow" style="margin:0"><a class="btn primary small" target="_blank" rel="noopener" href="https://wa.me/${waNumber(q.phone)}?text=${encodeURIComponent(q.message)}">Open WhatsApp</a>
+ ${q.status!=="Sent"?`<button class="btn gold small" data-wa-sent="${q.id}">Mark Sent</button>`:""}
+ <button class="mini" data-wa-del="${q.id}">Delete</button></div></div>`).join("")
+ :'<div class="empty">Queue is empty. Press Send Now to create fee messages for all parents.</div>'}</div>`;
+ $("#feeSave").onclick=()=>{db.feeSettings={month:$("#feeMonth").value.trim()||fs.month,amount:Number($("#feeAmount").value)||fs.amount,dueDay:Number($("#feeDue").value)||10};save();toast("Fee settings saved")};
+ $("#feeSendNow").onclick=()=>{
+  db.feeSettings={month:$("#feeMonth").value.trim()||fs.month,amount:Number($("#feeAmount").value)||fs.amount,dueDay:Number($("#feeDue").value)||10};
+  let made=0;
+  parents.forEach(p=>{
+   const fee=(db.fees||[]).find(f=>f.name===p.student);
+   const amount=fee?Math.max(0,+fee.amount-+fee.paid):db.feeSettings.amount;
+   if(fee&&amount<=0)return;
+   db.waQueue.unshift({id:uid("WA"),type:"Fee Reminder",parent:p.parent,student:p.student,phone:p.phone,
+    message:"Hello, how are you? This is Noor International School. The monthly fee for "+p.student+(p.cls?" ("+p.cls+")":"")+" for "+db.feeSettings.month+" is Rs "+amount.toLocaleString("en-PK")+". Please pay by the "+db.feeSettings.dueDay+"th. Thank you.",
+    status:"Queued",created:new Date().toLocaleString()});made++});
+  save();waFeesView();toast(made+" fee messages queued for parents")};
+ $$("[data-wa-sent]").forEach(b=>b.onclick=()=>{const q=db.waQueue.find(x=>x.id===b.dataset.waSent);q.status="Sent";save();waFeesView();toast("Marked as sent")});
+ $$("[data-wa-del]").forEach(b=>b.onclick=()=>{db.waQueue=db.waQueue.filter(x=>x.id!==b.dataset.waDel);save();waFeesView();toast("Queue message deleted")});
+}
+/* ---- Exam centre ---- */
+function gradeOf(p){return p>=90?"A+":p>=80?"A":p>=70?"B":p>=60?"C":p>=50?"D":"F"}
+function examCenterView(){
+ const byStudent={};
+ (db.exams||[]).forEach(r=>{(byStudent[r.name]=byStudent[r.name]||[]).push(r)});
+ const summary=Object.keys(byStudent).map(name=>{
+  const rows=byStudent[name],pct=Math.round(rows.reduce((a,r)=>a+(+r.marks/+r.total*100),0)/rows.length);
+  return{name,subjects:rows.length,pct,grade:gradeOf(pct)}}).sort((a,b)=>b.pct-a.pct);
+ $("#panel").innerHTML=`<div class="eyebrow">🏅 Examinations</div><h2>Exam Centre & Results</h2>
+ <div class="grid2"><div class="card"><h3>Create Examination</h3>
+ <label>Exam name</label><input id="exName" placeholder="e.g. Final Term">
+ <label>Class</label><input id="exCls" placeholder="e.g. Grade 9">
+ <label>Subject</label><input id="exSubject" placeholder="e.g. Mathematics">
+ <label>Total marks</label><input id="exTotal" type="number" value="100">
+ <label>Date</label><input id="exDate" type="date">
+ <div class="err" id="exErr"></div>
+ <button class="btn primary small magnetic" id="exCreate">+ Create Exam</button>
+ <h3 style="margin-top:20px">Examinations (${db.examDefs.length})</h3>
+ ${db.examDefs.map(x=>`<div class="queueRow"><div><b>${esc(x.name)} — ${esc(x.subject)}</b><small>${esc(x.cls)} · Total ${esc(x.total)} · ${esc(x.date||"")}</small></div>${pill(x.status)}</div>`).join("")}
+ </div>
+ <div class="card"><h3>Marks Entry</h3>
+ <label>Student</label><select id="mkStudent">${(db.students||[]).map(s=>`<option>${esc(s.name)}</option>`).join("")}</select>
+ <label>Examination</label><select id="mkExam">${db.examDefs.map(x=>`<option value="${esc(x.name)}|${esc(x.subject)}|${esc(x.total)}">${esc(x.name)} — ${esc(x.subject)} (${esc(x.cls)})</option>`).join("")}</select>
+ <label>Marks obtained</label><input id="mkMarks" type="number" min="0">
+ <div class="err" id="mkErr"></div>
+ <button class="btn primary small magnetic" id="mkSave">Save Marks</button>
+ <h3 style="margin-top:20px">Result Publishing</h3>
+ <p>Results are currently <b>${db.resultsPublished?"Published":"Not published"}</b> for students and parents.</p>
+ <div class="ctaRow"><button class="btn gold small" id="resToggle">${db.resultsPublished?"Unpublish Results":"Publish Results"}</button>
+ <button class="btn ghost small" id="resQueue">💬 Queue Result Messages to Parents</button></div>
+ </div></div>
+ <div class="card" style="margin-top:18px"><h3>Result Summary ${db.resultsPublished?"(Published)":"(Draft)"}</h3>
+ ${summary.length?`<div class="tableWrap"><table><tr><th>Position</th><th>Student</th><th>Subjects</th><th>Average</th><th>Grade</th></tr>
+ ${summary.map((s,i)=>`<tr><td><b>${i+1}</b></td><td>${esc(s.name)}</td><td>${s.subjects}</td><td>${s.pct}%</td><td>${pill(s.grade)}</td></tr>`).join("")}</table></div>`
+ :'<div class="empty">No marks entered yet.</div>'}</div>`;
+ $("#exCreate").onclick=()=>{
+  const name=$("#exName").value.trim(),cls=$("#exCls").value.trim(),subject=$("#exSubject").value.trim(),total=Number($("#exTotal").value),date=$("#exDate").value;
+  if(!name||!cls||!subject||!total){$("#exErr").textContent="Exam name, class, subject and total marks are required.";return}
+  db.examDefs.unshift({id:uid("EXD"),name,cls,subject,total,date,status:"Scheduled"});save();examCenterView();toast("Examination created")};
+ $("#mkSave").onclick=()=>{
+  const student=$("#mkStudent").value,parts=$("#mkExam").value.split("|"),marks=Number($("#mkMarks").value);
+  if(!student||!parts[0]||isNaN(marks)||marks<0||marks>+parts[2]){$("#mkErr").textContent="Enter valid marks up to the total marks.";return}
+  const old=db.exams.find(r=>r.name===student&&r.exam===parts[0]&&r.subject===parts[1]);
+  if(old){old.marks=marks;old.total=+parts[2]}
+  else db.exams.unshift({id:uid("EXM"),name:student,subject:parts[1],exam:parts[0],marks,total:+parts[2]});
+  save();examCenterView();toast("Marks saved for "+student)};
+ $("#resToggle").onclick=()=>{db.resultsPublished=!db.resultsPublished;
+  db.examDefs.forEach(x=>x.status=db.resultsPublished?"Published":"Scheduled");save();examCenterView();
+  toast(db.resultsPublished?"Results published":"Results unpublished")};
+ $("#resQueue").onclick=()=>{
+  let made=0;
+  summary.forEach(s=>{const p=parentList().find(x=>x.student===s.name);if(!p)return;
+   db.waQueue.unshift({id:uid("WA"),type:"Result",parent:p.parent,student:s.name,phone:p.phone,
+    message:"Hello, how are you? This is Noor International School. The result for "+s.name+" is published: average "+s.pct+"%, grade "+s.grade+". Please sign in to the Parent Portal for the full result card.",
+    status:"Queued",created:new Date().toLocaleString()});made++});
+  save();toast(made+" result messages queued. Open WhatsApp Fee Queue to send.")};
+}
+/* ---- Analytics ---- */
+function analyticsView(){
+ const fees=db.fees||[],rev=fees.reduce((a,f)=>a+ +f.paid,0),due=fees.reduce((a,f)=>a+(+f.amount-+f.paid),0);
+ const att=["Present","Absent","Late","Leave"];
+ const adm=["Pending","Approved","Waiting List","Rejected"];
+ const subjects=[...new Set((db.exams||[]).map(r=>r.subject))];
+ const subjAvg=subjects.map(s=>{const rows=db.exams.filter(r=>r.subject===s);return Math.round(rows.reduce((a,r)=>a+(+r.marks/+r.total*100),0)/rows.length)});
+ const rolesCount=["Student","Parent","Teacher","Super Admin"].map(r=>db.users.filter(u=>u.role===r).length);
+ $("#panel").innerHTML=`<div class="eyebrow">📈 Analytics</div><h2>School Analytics</h2>
+ <p style="color:var(--grey)">Live figures calculated from the real records in this system — admissions, fees, attendance, examinations, accounts and the WhatsApp queue.</p>
+ <div class="kpis"><div class="kpi"><span>Students</span><b>${db.students.length}</b></div>
+ <div class="kpi"><span>Fee Collection</span><b>${money(rev)}</b><small>outstanding ${money(due)}</small></div>
+ <div class="kpi"><span>Pending Admissions</span><b>${db.inbox.filter(a=>a.status==="Pending").length}</b></div>
+ <div class="kpi"><span>WhatsApp Queue</span><b>${db.waQueue.filter(q=>q.status==="Queued").length} queued</b><small>${db.waQueue.filter(q=>q.status==="Sent").length} sent</small></div></div>
+ <div class="grid2" style="margin-top:18px">
+ <div class="card"><h3>Attendance by Status</h3><canvas id="anChart1" width="420" height="220" aria-label="Attendance analytics chart"></canvas></div>
+ <div class="card"><h3>Admissions by Status</h3><canvas id="anChart2" width="420" height="220" aria-label="Admissions analytics chart"></canvas></div>
+ <div class="card"><h3>Average Result by Subject (%)</h3><canvas id="anChart3" width="420" height="220" aria-label="Subject results chart"></canvas></div>
+ <div class="card"><h3>User Accounts by Role</h3><canvas id="anChart4" width="420" height="220" aria-label="User accounts chart"></canvas></div></div>
+ <div class="card" style="margin-top:18px"><h3>Quick Actions</h3><div class="ctaRow">
+ ${session.role==="Super Admin"?'<button class="btn primary small magnetic" data-an-go="inbox">📥 Admission Inbox</button><button class="btn gold small" data-an-go="accounts">👤 User Accounts</button>':""}
+ <button class="btn ghost small" data-an-go="waFees">💬 WhatsApp Queue</button>
+ <button class="btn ghost small" data-an-go="examCenter">🏅 Exam Centre</button>
+ <button class="btn ghost small" id="anPrint">🖨 Print Analytics Report</button></div></div>`;
+ barChart($("#anChart1"),att,att.map(s=>db.attendance.filter(a=>a.status===s).length),"#0e7a5f");
+ barChart($("#anChart2"),adm,adm.map(s=>db.inbox.filter(a=>a.status===s).length),"#102a4c");
+ barChart($("#anChart3"),subjects.length?subjects:["No data"],subjects.length?subjAvg:[0],"#b98a2f");
+ barChart($("#anChart4"),["Student","Parent","Teacher","Admin"],rolesCount,"#1b4472");
+ $$("[data-an-go]").forEach(b=>b.onclick=()=>show(b.dataset.anGo));
+ $("#anPrint").onclick=()=>printDoc("School Analytics Report",`<p>Students: ${db.students.length} · Teachers: ${db.teachers.length} · User accounts: ${db.users.length}</p><p>Fees collected: ${money(rev)} · Outstanding: ${money(due)}</p><p>Pending admissions: ${db.inbox.filter(a=>a.status==="Pending").length} · WhatsApp queued: ${db.waQueue.filter(q=>q.status==="Queued").length}</p>`);
+}
+/* ---- Dashboard extra cards ---- */
+dashboard=function(){
+ origDashboard();ensureData();
+ const panel=$("#panel");if(!panel||$("#dashExtra"))return;
+ const d=document.createElement("div");d.id="dashExtra";d.className="card";d.style.marginTop="18px";
+ d.innerHTML=`<h3>Admissions, Accounts & Messages</h3>
+ <div class="kpis"><div class="kpi"><span>Admin Inbox Pending</span><b>${db.inbox.filter(a=>a.status==="Pending").length}</b></div>
+ <div class="kpi"><span>User Accounts</span><b>${db.users.length}</b></div>
+ <div class="kpi"><span>WhatsApp Queued</span><b>${db.waQueue.filter(q=>q.status==="Queued").length}</b></div>
+ <div class="kpi"><span>Results</span><b>${db.resultsPublished?"Published":"Draft"}</b></div></div>
+ <div class="ctaRow">${extraMods().map(m=>`<button class="btn ghost small" data-dash-go="${m[0]}">${m[1]}</button>`).join("")}</div>`;
+ panel.appendChild(d);
+ $$("[data-dash-go]").forEach(b=>b.onclick=()=>show(b.dataset.dashGo));
+};
+/* ---- Secret principal route: only /#l opens principal login ---- */
+function principalRoute(){
+ if(location.hash!=="#l")return;
+ ensureData();
+ if(session&&session.role==="Super Admin"){show("dashboard");return}
+ loginModal("Super Admin","login",true);
+}
+window.addEventListener("hashchange",principalRoute);
+setTimeout(principalRoute,60);
+/* ---- Meeting WhatsApp share ---- */
+renderMeetings=function(){
+ origRenderMeetings();
+ $$("[data-copy]").forEach(btn=>{
+  if(btn.nextElementSibling&&btn.nextElementSibling.dataset.waShare)return;
+  const link=btn.dataset.copy,title=btn.closest(".card")?btn.closest(".card").querySelector("h3").textContent:"Live Meeting";
+  const a=document.createElement("a");a.className="btn gold small";a.dataset.waShare="1";a.target="_blank";a.rel="noopener";
+  a.href="https://wa.me/?text="+encodeURIComponent("Hello, how are you? You are invited to join our live meeting: "+title+". Join here: "+link);
+  a.textContent="Share on WhatsApp";btn.after(a);
+ });
+};
+})();
+</script>
+
 </body>
 </html>
